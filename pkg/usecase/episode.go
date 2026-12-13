@@ -8,6 +8,7 @@ import (
 	"github.com/CyberAgentHack/server-performance-tuning-2026-12/pkg/external"
 	"github.com/CyberAgentHack/server-performance-tuning-2026-12/pkg/repository"
 	"github.com/aws/aws-xray-sdk-go/xray"
+	"golang.org/x/sync/errgroup"
 )
 
 type ListEpisodesRequest struct {
