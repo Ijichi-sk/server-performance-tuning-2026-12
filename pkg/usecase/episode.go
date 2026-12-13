@@ -37,6 +37,7 @@ func (u *UsecaseImpl) ListEpisodes(ctx context.Context, req *ListEpisodesRequest
 		return nil, errcode.New(err)
 	}
 
+	/*ここ直す
 	series := make(entity.SeriesMulti, 0, len(episodes))
 	for i := range episodes {
 		l, err := u.db.Series.Get(ctx, episodes[i].SeriesID)
@@ -57,6 +58,30 @@ func (u *UsecaseImpl) ListEpisodes(ctx context.Context, req *ListEpisodesRequest
 		}
 		seasons = append(seasons, l)
 	}
+	*/
+
+	/*修正後*/
+	seriesIDs := make([]string, 0, len(episodes))
+	seasonIDs := make([]string, 0, len(episodes))
+	for _, e := range episodes {
+		if e.SeriesID != "" {
+			seriesIDs = append(seriesIDs, e.SeriesID)
+		}
+		if e.SeasonID != nil && *e.SeasonID != "" {
+			seasonIDs = append(seasonIDs, *e.SeasonID)
+		}
+	}
+
+	fetchedSeries, err := u.db.Series.BatchGet(ctx, seriesIDs)
+	if err != nil {
+		return nil, errcode.New(err)
+	}
+	fetchedSeasons, err := u.db.Season.BatchGet(ctx, seasonIDs)
+	if err != nil {
+		return nil, errcode.New(err)
+	}
+	// ここまで
+
 
 	episodeIDs := episodes.IDs()
 	ads, err := u.external.ListAds(ctx, episodeIDs)
