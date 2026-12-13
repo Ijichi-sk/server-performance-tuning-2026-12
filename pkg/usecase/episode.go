@@ -72,11 +72,11 @@ func (u *UsecaseImpl) ListEpisodes(ctx context.Context, req *ListEpisodesRequest
 		}
 	}
 
-	fetchedSeries, err := u.db.Series.BatchGet(ctx, seriesIDs)
+	series, err := u.db.Series.BatchGet(ctx, seriesIDs)
 	if err != nil {
 		return nil, errcode.New(err)
 	}
-	fetchedSeasons, err := u.db.Season.BatchGet(ctx, seasonIDs)
+	seasons, err := u.db.Season.BatchGet(ctx, seasonIDs)
 	if err != nil {
 		return nil, errcode.New(err)
 	}
