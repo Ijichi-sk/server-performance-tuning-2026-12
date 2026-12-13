@@ -24,6 +24,22 @@ type ListEpisodesResponse struct {
 	Seasons  entity.Seasons
 }
 
+//追加
+import (
+	"fmt"
+	"time"
+)
+// ListEpisodes の先頭
+key := fmt.Sprintf("%v", req)
+resp := &ListEpisodesResponse{}
+hit, err := u.valkey.Get(ctx, key, resp) // 先に見る
+if err != nil {
+	return nil, errcode.New(err)
+}
+if hit {
+	return resp, nil
+}
+
 func (u *UsecaseImpl) ListEpisodes(ctx context.Context, req *ListEpisodesRequest) (*ListEpisodesResponse, error) {
 	ctx, seg := xray.BeginSubsegment(ctx, "usecase.UsecaseImpl#ListEpisodes")
 	defer seg.Close(nil)
@@ -139,5 +155,7 @@ func (u *UsecaseImpl) ListEpisodes(ctx context.Context, req *ListEpisodesRequest
 		Seasons:  seasons,
 	}
 	sanitizeListEpisodes(resp)
+	// 追加
+	u.valkey.Set(ctx, key, resp, time.Second*10) // 保存
 	return resp, nil
 }
