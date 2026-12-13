@@ -9,6 +9,8 @@ import (
 	"github.com/CyberAgentHack/server-performance-tuning-2026-12/pkg/repository"
 	"github.com/aws/aws-xray-sdk-go/xray"
 	"golang.org/x/sync/errgroup"
+	"fmt"
+	"time"
 )
 
 type ListEpisodesRequest struct {
@@ -24,11 +26,6 @@ type ListEpisodesResponse struct {
 	Seasons  entity.Seasons
 }
 
-//追加
-import (
-	"fmt"
-	"time"
-)
 // ListEpisodes の先頭
 key := fmt.Sprintf("%v", req)
 resp := &ListEpisodesResponse{}
@@ -149,7 +146,7 @@ func (u *UsecaseImpl) ListEpisodes(ctx context.Context, req *ListEpisodesRequest
 	}()
 	// この行は、すぐ次へ進む。レスポンスも、すぐ返る
 
-	resp := &ListEpisodesResponse{
+	resp = &ListEpisodesResponse{
 		Episodes: episodes,
 		Series:   series,
 		Seasons:  seasons,
