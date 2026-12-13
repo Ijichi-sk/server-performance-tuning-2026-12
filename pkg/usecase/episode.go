@@ -26,20 +26,20 @@ type ListEpisodesResponse struct {
 	Seasons  entity.Seasons
 }
 
-// ListEpisodes の先頭
-key := fmt.Sprintf("%v", req)
-resp := &ListEpisodesResponse{}
-hit, err := u.valkey.Get(ctx, key, resp) // 先に見る
-if err != nil {
-	return nil, errcode.New(err)
-}
-if hit {
-	return resp, nil
-}
-
 func (u *UsecaseImpl) ListEpisodes(ctx context.Context, req *ListEpisodesRequest) (*ListEpisodesResponse, error) {
 	ctx, seg := xray.BeginSubsegment(ctx, "usecase.UsecaseImpl#ListEpisodes")
 	defer seg.Close(nil)
+
+	// ListEpisodes の先頭
+	key := fmt.Sprintf("%v", req)
+	resp := &ListEpisodesResponse{}
+	hit, err := u.valkey.Get(ctx, key, resp) // 先に見る
+	if err != nil {
+		return nil, errcode.New(err)
+	}
+	if hit {
+		return resp, nil
+	}
 
 	params := &repository.ListEpisodesParams{
 		Limit:    req.Limit,
