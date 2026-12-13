@@ -123,7 +123,15 @@ func (u *UsecaseImpl) ListEpisodes(ctx context.Context, req *ListEpisodesRequest
 	// 結果を使うのは、Wait の後
 	external.MergeIntoEpisodes(episodes, ads, views, recs)
 
+	/* ここ直す
 	_ = u.external.SendViewEvents(ctx, episodeIDs)
+	*/
+	//修正後
+	go func() {
+	// 待たずに、裏で動かしたい処理
+	_ = u.external.SendViewEvents(context.WithoutCancel(ctx), episodeIDs)
+	}()
+	// この行は、すぐ次へ進む。レスポンスも、すぐ返る
 
 	resp := &ListEpisodesResponse{
 		Episodes: episodes,
